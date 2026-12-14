@@ -215,9 +215,11 @@ table.sci-half + table.sci-half { margin-top: 1.1rem; }
 .compare-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.5rem; margin-bottom: .5rem; }
 .compare-select { align-items: center; gap: .6rem; margin-bottom: .5rem !important; }
 .compare-select .label { margin: 0; font-weight: 400; color: #4a4a4a; font-family: 'Google Sans', sans-serif; }
-.compare { --pos: 50%; position: relative; width: fit-content; max-width: 100%; border-radius: 10px; overflow: hidden; border: 1px solid #bbb; user-select: none; touch-action: pan-y; }
+/* both images share one box with the crops' own aspect ratio (--ar, set from the image by index.js), so the two
+   halves of the slider always have the same scale and position, on any screen width */
+.compare { --pos: 50%; --ar: 0.74; position: relative; width: min(100%, calc(min(480px, 65vh) * var(--ar))); border-radius: 10px; overflow: hidden; border: 1px solid #bbb; user-select: none; touch-action: pan-y; }
 .compare img { display: block; }
-.compare .cmp-right { height: min(480px, 65vh); width: auto; max-width: 100%; object-fit: contain; }
+.compare .cmp-right { width: 100%; height: auto; }
 .cmp-left-clip { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
 .cmp-left-clip img { width: 100%; height: 100%; object-fit: cover; }
 .cmp-handle { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .35); pointer-events: none; }
