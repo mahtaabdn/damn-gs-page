@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="description"
+        content="DAMN-GS represents a dynamic scene with Quads: deformable rectangles that carry the motion, with nested 3D Gaussians that carry the appearance. One deformation-field query per Quad, editable without retraining.">
+  <meta name="keywords" content="DAMN-GS, Gaussian Splatting, dynamic scenes, 4D, motion editing, D-NeRF">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DAMN-GS: Decoupled Appearance and Motion for Non-rigid Gaussian Splatting</title>
+
+  <meta property="og:title" content="DAMN-GS: Decoupled Appearance and Motion for Non-rigid Gaussian Splatting">
+  <meta property="og:description" content="Structure carries motion, detail just rides along.">
+  <meta property="og:image" content="static/img/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro" rel="stylesheet">
+
+  <link rel="stylesheet" href="./static/css/bulma.min.css">
+  <link rel="stylesheet" href="./static/css/bulma-carousel.min.css">
+  <link rel="stylesheet" href="./static/css/bulma-slider.min.css">
+  <link rel="stylesheet" href="./static/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="./static/css/index.css">
+  <link rel="icon" type="image/png" href="./static/img/glyph.png">
+
+  <script defer src="./static/js/fontawesome.all.min.js"></script>
+  <script defer src="./static/js/bulma-carousel.min.js"></script>
+  <script defer src="./static/vendor/katex/katex.min.js"></script>
+  <script defer src="./static/js/index.js"></script>
+  <script type="importmap">
+    { "imports": { "three": "./static/vendor/three.module.min.js" } }
+  </script>
+  <script type="module" src="./static/js/quad-playground.js"></script>
+</head>
+<body>
+
+<nav class="navbar" role="navigation" aria-label="main navigation">
+  <div class="navbar-brand">
+    <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false" data-target="navMenu">
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+    </a>
+  </div>
+  <div class="navbar-menu" id="navMenu">
+    <div class="navbar-start" style="flex-grow: 1; justify-content: center;">
+      <a class="navbar-item" href="#method">Method</a>
+      <a class="navbar-item" href="#playground">Playground</a>
+      <a class="navbar-item" href="#results">Results</a>
+      <a class="navbar-item" href="#editing">Editing</a>
+      <a class="navbar-item" href="#BibTeX">BibTeX</a>
+    </div>
+  </div>
+</nav>
+
+
+<section class="hero">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+          <h1 class="title is-1 publication-title">DAMN-GS: Decoupled Appearance and Motion for Non-rigid Gaussian Splatting</h1>
+
+          <!-- AUTHORS: replace the next two blocks with names, links and affiliations after the review period, e.g.
+          <span class="author-block"><a href="https://...">First Author</a><sup>1</sup>,</span> -->
+          <div class="is-size-5 publication-authors">
+            <span class="author-block">Anonymous authors</span>
+          </div>
+          <div class="is-size-5 publication-authors">
+            <span class="author-block publication-venue">CVPR 2027 submission</span>
+          </div>
+
+          <div class="column has-text-centered">
+            <div class="publication-links">
+              <!-- LINKS: put the real URLs in href and delete the "disabled" attribute and the "soon" tag when each one is public. -->
+              <span class="link-block">
+                <a href="#" class="external-link button is-normal is-rounded is-dark" disabled title="Available after the review period">
+                  <span class="icon"><i class="fas fa-file-pdf"></i></span>
+                  <span>Paper</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="#" class="external-link button is-normal is-rounded is-dark" disabled title="Available after the review period">
+                  <span class="icon"><i class="fas fa-file-alt"></i></span>
+                  <span>Supplementary</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="#video" class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="fas fa-play-circle"></i></span>
+                  <span>Video</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="#" class="external-link button is-normal is-rounded is-dark" disabled title="Released upon acceptance">
+                  <span class="icon"><i class="fab fa-github"></i></span>
+                  <span>Code</span>
+                </a>
+              </span>
+            </div>
+            <p class="links-note">Paper, supplementary material and code will be linked here after the review period.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="hero teaser">
+  <div class="container is-max-desktop">
+    <div class="hero-body">
+      <div class="media-frame">
+        <video id="teaser" class="autoplay" autoplay muted loop playsinline poster="./static/img/posters/hero.jpg"
+               aria-label="Animated illustration: a cow made of Quads turns its head while the camera orbits around it">
+          <source src="./static/video/hero.mp4" type="video/mp4">
+        </video>
+        <span class="tag-illus">Illustration</span>
+      </div>
+      <h2 class="subtitle has-text-centered">
+        <span class="dnerf">DAMN-GS</span> builds a dynamic scene from <i>Quads</i>: a rectangle carries the motion,
+        the Gaussians inside it carry the detail.
+      </h2>
+    </div>
+  </div>
+</section>
+
+<section class="hero is-light is-small">
+  <div class="hero-body">
+    <div class="container">
+      <h2 class="carousel-heading has-text-centered">Trained scenes, re-posed without retraining</h2>
+      <div id="results-carousel" class="carousel results-carousel">
+        <!-- filled by index.js from EDITS -->
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="section">
+  <div class="container is-max-desktop">
+    <!-- Abstract. -->
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Abstract</h2>
+        <div class="content has-text-justified">
+          <p>
+            Dynamic Gaussian splatting captures fine appearance detail with dense Gaussians, but querying a deformation field for each Gaussian per frame makes motion computation scale with appearance density. Organizing motion around scene structure allows many detail primitives to share a compact deformation model. We introduce DAMN-GS, a dynamic scene representation built from Quads, each comprising a deformable rectangular parent and nested Gaussians. We first reconstruct coarse geometry with the parents, then initialize Gaussians in their local frames. Each parent receives one deformation-field query per frame for rigid motion, while four learned corner controls define a spatially varying local warp that the Gaussians follow analytically. The same warp mechanism makes a trained scene editable without retraining.
+          </p>
+          <p>
+            When a part is re-posed, the surrounding Quads follow, and each Quad absorbs residual non-rigid motion by warping its corners, allowing surfaces to stretch and bend, with fewer artifacts on average than prior editable methods. DAMN-GS outperforms state-of-the-art methods in average PSNR on D-NeRF with 13.5× fewer deformation queries than Grid4D, and at a matched number of Gaussians renders faster on every scene and is more accurate on average. For compact deployment, fitted cubic B-splines can replace the deformation field after training. The fitted global trajectories occupy 2.5× less storage than the deformation field they replace, with an average PSNR decrease of 0.36 dB on D-NeRF. Code and trained models will be released upon acceptance.
+          </p>
+        </div>
+      </div>
+    </div>
+    <!--/ Abstract. -->
+
+    <!-- Paper video. -->
+    <div class="columns is-centered has-text-centered" id="video">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Video</h2>
+        <div class="publication-video">
+          <video controls playsinline preload="none" poster="./static/img/poster_video.jpg">
+            <source src="./static/video/damn-gs_video.mp4" type="video/mp4">
+            <p>Your browser cannot play this video. <a href="./static/video/damn-gs_video.mp4">Download it</a> instead.</p>
+          </video>
+        </div>
+      </div>
+    </div>
+    <!--/ Paper video. -->
+  </div>
+</section>
+
+
+<section class="section" id="method">
+  <div class="container is-max-desktop">
+
+    <!-- Motivation. -->
+    <div class="columns is-centered">
+      <div class="column is-full-width">
+        <h2 class="title is-3">Motion is simpler than appearance</h2>
+        <div class="content has-text-justified">
+          <p>
+            On a printed shirt the texture is detailed everywhere, but the cloth folds as one surface: neighbouring Gaussians differ in colour while moving almost identically. Methods such as 4D-GS, Deformable 3DGS and Grid4D still ask the deformation field where each Gaussian is, every frame, so the cost of motion grows with the detail of the appearance.
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="columns is-centered">
+      <div class="column">
+        <div class="media-frame">
+          <video class="autoplay" muted loop playsinline preload="none" poster="./static/img/posters/queries_gauss.jpg"
+                 aria-label="Illustration: a glowing line runs from the deformation field to every single Gaussian">
+            <source src="./static/video/queries_gauss.mp4" type="video/mp4">
+          </video>
+          <span class="tag-illus">Illustration</span>
+        </div>
+        <p class="media-caption"><b>One query per Gaussian.</b> Grid4D makes 171k field queries per frame on D-NeRF, on average.</p>
+      </div>
+      <div class="column">
+        <div class="media-frame">
+          <video class="autoplay" muted loop playsinline preload="none" poster="./static/img/posters/queries_quads.jpg"
+                 aria-label="Illustration: one glowing line runs from the deformation field to each Quad">
+            <source src="./static/video/queries_quads.mp4" type="video/mp4">
+          </video>
+          <span class="tag-illus">Illustration</span>
+        </div>
+        <p class="media-caption"><b>One query per Quad.</b> DAMN-GS makes 12.6k, and its field time drops from 3.39&nbsp;ms to 0.63&nbsp;ms.</p>
+      </div>
+    </div>
+    <!--/ Motivation. -->
+
+    <!-- Quads. -->
+    <div class="columns is-centered is-vcentered section-gap">
+      <div class="column is-5">
+        <h3 class="title is-4">Quads</h3>
+        <div class="content has-text-justified">
+          <p>
+            A Quad is a deformable rectangle, the <i>parent</i>, with 3D Gaussians nested in its local frame, the <i>children</i>. The parent asks the deformation field once per frame for a rigid pose, and four corner controls let it bend and stretch. Children never query the field: they ride on the warped rectangle in closed form.
+          </p>
+          <p>
+            Because motion is paid per parent, adding Gaussians adds detail without adding motion cost, and fine structures such as fingers move with their parent as one piece instead of drifting apart.
+          </p>
+        </div>
+      </div>
+      <div class="column">
+        <img class="paper-figure" src="./static/img/quad_concept.jpg" width="1400" height="1023" loading="lazy"
+             alt="Figure from the paper: a Quad with nested Gaussians undergoes a global rigid motion and then a corner warp; below, a worker crouches over time while the Quads on his knee bend.">
+      </div>
+    </div>
+    <!--/ Quads. -->
+
+    <!-- Steps. -->
+    <div class="columns is-centered section-gap">
+      <div class="column is-full-width">
+        <h2 class="title is-3">How a Quad is built and moved</h2>
+        <div class="content has-text-justified">
+          <p>Training runs in two stages, and a trained Quad moves in two steps. Pick a step, or let the clips play through.</p>
+        </div>
+
+        <div class="storyboard" data-storyboard>
+          <div class="tabs is-toggle is-fullwidth is-small-mobile">
+            <ul role="tablist" aria-label="Method steps">
+              <li class="is-active"><a role="tab" id="sb-tab-1" aria-controls="sb-panel" aria-selected="true" tabindex="0" data-step="0"><span class="step-num">1</span><span>Fit rectangles</span></a></li>
+              <li><a role="tab" id="sb-tab-2" aria-controls="sb-panel" aria-selected="false" tabindex="-1" data-step="1"><span class="step-num">2</span><span>Seed Gaussians</span></a></li>
+              <li><a role="tab" id="sb-tab-3" aria-controls="sb-panel" aria-selected="false" tabindex="-1" data-step="2"><span class="step-num">3</span><span>Move rigidly</span></a></li>
+              <li><a role="tab" id="sb-tab-4" aria-controls="sb-panel" aria-selected="false" tabindex="-1" data-step="3"><span class="step-num">4</span><span>Warp the corners</span></a></li>
+            </ul>
+          </div>
+          <div class="columns" id="sb-panel" role="tabpanel" aria-labelledby="sb-tab-1">
+            <div class="column is-7">
+              <div class="media-frame sb-film">
+                <video muted playsinline preload="none" poster="./static/img/posters/step_billboard.jpg" aria-label="Illustration of the selected method step">
+                  <source src="./static/video/step_billboard.mp4" type="video/mp4">
+                </video>
+                <span class="tag-illus">Illustration</span>
+                <div class="sb-progress" aria-hidden="true"><span></span></div>
+              </div>
+            </div>
+            <div class="column sb-copy">
+              <div class="sb-step" data-video="./static/video/step_billboard.mp4" data-poster="./static/img/posters/step_billboard.jpg">
+                <h3 class="title is-5">Fit coarse geometry with textured rectangles</h3>
+                <p>Training starts with the parents alone. Each is a rectangle with an RGB texture and an opacity texture, sampled where the ray meets it, and composited front to back like any splat:</p>
+                <div class="eq" data-tex="C=\sum_i c_i\,\alpha_i\prod_{l<i}(1-\alpha_l)"></div>
+              </div>
+              <div class="sb-step" hidden data-video="./static/video/step_children.mp4" data-poster="./static/img/posters/step_children.jpg">
+                <h3 class="title is-5">Seed 3D Gaussians inside each rectangle</h3>
+                <p>Children are initialized on a local grid in their parent's frame and coloured from its texture. Their parameters do not depend on time:</p>
+                <div class="eq" data-tex="\xi_j=(u_j,\,v_j,\,w_j)^\top,\quad \hat q_j,\ s_j,\ o_j,\ \text{SH}_j"></div>
+                <p>From here on only the children are rendered; the parents only guide the motion.</p>
+              </div>
+              <div class="sb-step" hidden data-video="./static/video/step_rigid.mp4" data-poster="./static/img/posters/step_rigid.jpg">
+                <h3 class="title is-5">One field query moves the whole Quad</h3>
+                <p>The hash-grid deformation field of Grid4D is evaluated once per parent, at its canonical centre, and returns a rigid update:</p>
+                <div class="eq" data-tex="\mu'_p(t)=R_{\delta p}(t)\,\mu_p+t_{\delta p}(t)"></div>
+                <div class="eq" data-tex="q'_p(t)=\operatorname{normalize}\big(q_p\otimes\delta q_p(t)\big)"></div>
+                <p>Grid4D makes this query for every Gaussian. We make it once per Quad, whatever the number of children it carries.</p>
+              </div>
+              <div class="sb-step" hidden data-video="./static/video/step_warp.mp4" data-poster="./static/img/posters/step_warp.jpg">
+                <h3 class="title is-5">Four corners bend it, and the children follow</h3>
+                <p>Each corner moves by a cubic in time: 48 learned numbers per Quad and no field query. Interpolated bilinearly over the rectangle, the corner offsets give</p>
+                <div class="eq" data-tex="\delta_p(u,v,t)=b_0+b_1\bar u+b_2\bar v+b_3\,\bar u\bar v"></div>
+                <p>The first three terms are affine; the mixed term makes a general quadrilateral and, along the normal, a saddle. Each child rides on the warped frame and turns with the local rotation of the warp:</p>
+                <div class="eq" data-tex="x_j(t)=\mu'_p(t)+R'_p(t)\big(\xi_j+\delta_p(u_j,v_j,t)\big)"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="title is-4 section-gap">Pipeline</h3>
+        <img class="paper-figure" src="./static/img/pipeline.png" width="2000" height="531" loading="lazy"
+             alt="Pipeline figure from the paper: coarse parent reconstruction from multi-view images, nested Gaussians initialized from the parent textures, one deformation-field query per Quad for global motion plus a local corner warp, then local Gaussian refinement and B-spline trajectories after training.">
+        <div class="content has-text-justified figure-caption">
+          <p>We reconstruct coarse geometry with rectangular parents, then initialize nested Gaussians on local grids to form Quads. Each Quad receives one deformation-field query for its global pose, while four corner controls define a spatially varying warp. After training, fitted cubic B-splines can replace the global deformation field, so inference needs no network.</p>
+        </div>
+      </div>
+    </div>
+    <!--/ Steps. -->
+  </div>
+</section>
+
+
+<section class="section" id="playground">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered">
+      <div class="column is-full-width">
+        <h2 class="title is-3">Bend a Quad yourself</h2>
+        <div class="content has-text-justified">
+          <p>One Quad with its nine children, moved by the same equations as in training. Each slider sets one coefficient of the rigid pose or of the corner warp; the children are placed by the transport equation above and turned by the rotation of the warp. Drag the view to orbit.</p>
+        </div>
+        <div class="columns is-vcentered interpolation-panel">
+          <div class="column is-7">
+            <div class="pg-view">
+              <canvas id="quad-canvas" aria-label="Interactive 3D view of one Quad and its nine Gaussians"></canvas>
+              <div class="pg-hud">1 field query moves 9 Gaussians</div>
+              <noscript><p class="pg-fallback">The playground needs JavaScript and WebGL.</p></noscript>
+              <p class="pg-fallback" id="pg-fallback" hidden>Your browser could not start WebGL, so the playground cannot be shown.</p>
+            </div>
+          </div>
+          <div class="column">
+            <form class="pg-controls" id="pg-controls" onsubmit="return false">
+              <fieldset>
+                <legend>Rigid pose <span class="hint">from the one field query</span></legend>
+                <label><span>Turn</span><input class="slider is-fullwidth is-small is-dark is-circle" type="range" name="turn" min="-60" max="60" step="1" value="0"><output>0°</output></label>
+                <label><span>Pitch</span><input class="slider is-fullwidth is-small is-dark is-circle" type="range" name="pitch" min="-45" max="45" step="1" value="0"><output>0°</output></label>
+              </fieldset>
+              <fieldset>
+                <legend>Affine warp <span class="hint">b₁ and b₂</span></legend>
+                <label><span>Stretch</span><input class="slider is-fullwidth is-small is-warning is-circle" type="range" name="stretch" min="-0.4" max="0.5" step="0.01" value="0"><output>0.00</output></label>
+                <label><span>Shear</span><input class="slider is-fullwidth is-small is-warning is-circle" type="range" name="shear" min="-0.5" max="0.5" step="0.01" value="0"><output>0.00</output></label>
+                <label><span>Lean</span><input class="slider is-fullwidth is-small is-warning is-circle" type="range" name="lean" min="-0.6" max="0.6" step="0.01" value="0"><output>0.00</output></label>
+              </fieldset>
+              <fieldset>
+                <legend>Bilinear warp <span class="hint">b₃</span></legend>
+                <label><span>Taper</span><input class="slider is-fullwidth is-small is-warning is-circle" type="range" name="taper" min="-0.4" max="0.4" step="0.01" value="0"><output>0.00</output></label>
+                <label><span>Saddle</span><input class="slider is-fullwidth is-small is-warning is-circle" type="range" name="saddle" min="-0.6" max="0.6" step="0.01" value="0"><output>0.00</output></label>
+              </fieldset>
+              <div class="pg-actions">
+                <button type="button" class="button is-small is-rounded is-dark" id="pg-play" aria-pressed="false">Play cubic motion</button>
+                <button type="button" class="button is-small is-rounded" id="pg-reset">Reset</button>
+                <label class="checkbox"><input type="checkbox" id="pg-face" checked> Show parent</label>
+              </div>
+            </form>
+          </div>
+        </div>
+        <div class="eq eq-center" data-tex="\Delta_{p,k}=b_0+\sigma_k b_1+\tau_k b_2+\sigma_k\tau_k b_3,\qquad (\sigma_k,\tau_k)\in\{-1,1\}^2"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="section" id="results">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered">
+      <div class="column is-full-width">
+        <h2 class="title is-3">Results</h2>
+
+        <h3 class="title is-4">Synthetic scenes: D-NeRF</h3>
+        <div class="content has-text-justified">
+          <p>Seven scenes at 800×800, twenty test views each, every baseline in its official configuration. DAMN-GS has the best mean PSNR and is best on six of seven scenes. On Bouncing Balls, whose uniformly coloured balls squash on the floor, Grid4D and Deformable 3DGS are ahead.</p>
+        </div>
+        <div class="chart-panel" data-dotplot>
+          <div class="buttons are-small seg" role="tablist" aria-label="D-NeRF scene"></div>
+          <svg class="dotplot" viewBox="0 0 760 300" role="img" aria-labelledby="dp-title"><title id="dp-title">PSNR per method on the selected D-NeRF scene</title></svg>
+          <p class="chart-note">PSNR in dB, higher is better (Table 1 of the paper).</p>
+          <details class="table-toggle">
+            <summary>Full table with SSIM and LPIPS</summary>
+            <div class="table-scroll" id="dnerf-table"></div>
+          </details>
+        </div>
+
+        <h3 class="title is-4 section-gap">Look closer</h3>
+        <div class="content has-text-justified">
+          <p>The same test view and timestamp for every method. Drag the handle to compare DAMN-GS with another method or with the ground truth.</p>
+        </div>
+        <div class="compare-card" data-compare>
+          <div class="compare-bar">
+            <div class="buttons are-small seg" role="tablist" aria-label="Scene"></div>
+            <div class="field is-horizontal compare-select">
+              <label class="label is-small" for="cmp-other">Compare with</label>
+              <div class="select is-small is-rounded">
+                <select id="cmp-other" data-other>
+                  <option value="grid4d" selected>Grid4D</option>
+                  <option value="scgs">SC-GS</option>
+                  <option value="deformgs">Deformable 3DGS</option>
+                  <option value="4dgs">4D-GS</option>
+                  <option value="gt">Ground truth</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="compare">
+            <img class="cmp-right" alt="" src="./static/img/zoom/jumpingjacks_grid4d.jpg">
+            <div class="cmp-left-clip"><img class="cmp-left" alt="" src="./static/img/zoom/jumpingjacks_ours.jpg"></div>
+            <span class="cmp-label cmp-label-left">DAMN-GS</span>
+            <span class="cmp-label cmp-label-right" data-other-label>Grid4D</span>
+            <input class="cmp-range" type="range" min="0" max="100" value="50" aria-label="Comparison position">
+            <span class="cmp-handle" aria-hidden="true"></span>
+          </div>
+          <p class="chart-note"><a href="./static/img/fig_dnerf_qualitative.jpg">Full comparison figure</a> with all six columns side by side.</p>
+        </div>
+
+        <h3 class="title is-4 section-gap">Real scenes: HyperNeRF and Neu3D</h3>
+        <div class="content has-text-justified">
+          <p>On HyperNeRF, DAMN-GS improves PSNR over Grid4D, retrained from the same initial points, on every scene, and has the best MS-SSIM on every scene. On the multi-view Neu3D dataset it has the highest mean PSNR.</p>
+        </div>
+        <div class="table-scroll">
+          <table class="sci">
+            <caption>HyperNeRF (vrig, half resolution) and Neu3D mean. † published results. Bold: best.</caption>
+            <thead>
+              <tr><th rowspan="2" scope="col">Scene</th><th colspan="2" scope="colgroup">4D-GS†</th><th colspan="2" scope="colgroup">Grid4D</th><th colspan="2" scope="colgroup" class="ours">DAMN-GS</th></tr>
+              <tr><th scope="col">PSNR↑</th><th scope="col">MS-SSIM↑</th><th scope="col">PSNR↑</th><th scope="col">MS-SSIM↑</th><th scope="col" class="ours">PSNR↑</th><th scope="col" class="ours">MS-SSIM↑</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">3D Printer</th><td>22.1</td><td>0.81</td><td>22.35</td><td>0.823</td><td class="best">22.45</td><td class="best">0.825</td></tr>
+              <tr><th scope="row">Chicken</th><td>28.7</td><td>0.93</td><td>29.22</td><td>0.942</td><td class="best">30.09</td><td class="best">0.957</td></tr>
+              <tr><th scope="row">Broom</th><td class="best">22.0</td><td>0.70</td><td>21.87</td><td>0.701</td><td>21.96</td><td class="best">0.711</td></tr>
+              <tr><th scope="row">Peel Banana</th><td>28.0</td><td>0.94</td><td>28.60</td><td>0.947</td><td class="best">29.29</td><td class="best">0.955</td></tr>
+              <tr class="mean"><th scope="row">Mean</th><td>25.2</td><td>0.845</td><td>25.51</td><td>0.853</td><td class="best">25.95</td><td class="best">0.862</td></tr>
+            </tbody>
+            <tbody>
+              <tr class="subhead"><th scope="row"></th><th scope="col">PSNR↑</th><th scope="col">SSIM↑</th><th scope="col">PSNR↑</th><th scope="col">SSIM↑</th><th scope="col">PSNR↑</th><th scope="col">SSIM↑</th></tr>
+              <tr class="mean"><th scope="row">Neu3D mean</th><td>31.15</td><td class="best">0.940</td><td>31.49†</td><td>0.936†</td><td class="best">31.62</td><td class="best">0.940</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="labeled-strip">
+          <div class="strip-labels" aria-hidden="true"><span>4D-GS</span><span>Grid4D</span><span class="ours">DAMN-GS</span><span>Ground truth</span></div>
+          <img src="./static/img/hypernerf_printer.jpg" width="2000" height="533" loading="lazy" alt="HyperNeRF 3D Printer: 4D-GS, Grid4D, DAMN-GS and ground truth, with an enlarged crop of the thin filament wire.">
+          <img src="./static/img/hypernerf_broom.jpg" width="2000" height="528" loading="lazy" alt="HyperNeRF Broom: 4D-GS, Grid4D, DAMN-GS and ground truth, with an enlarged crop of the broom bristles.">
+          <p class="figure-caption-small">HyperNeRF 3D Printer and Broom, one test view each; the red box is enlarged at the bottom right.</p>
+        </div>
+        <div class="labeled-strip">
+          <div class="strip-labels" aria-hidden="true"><span>4D-GS</span><span>Grid4D</span><span class="ours">DAMN-GS</span><span>Ground truth</span></div>
+          <img src="./static/img/neu3d_searsteak.jpg" width="2000" height="368" loading="lazy" alt="Neu3D Sear Steak, held-out camera: enlarged crops for 4D-GS, Grid4D, DAMN-GS and the ground truth, with the full view at the right.">
+          <p class="figure-caption-small">Neu3D Sear Steak, held-out camera 00, all methods at the same timestamp.</p>
+        </div>
+
+        <h3 class="title is-4 section-gap">Efficiency</h3>
+        <div class="content has-text-justified">
+          <p>Motion is paid per parent, so the field is evaluated far less often. At a matched number of Gaussians, DAMN-GS renders faster on every scene and is more accurate on average.</p>
+        </div>
+        <div class="columns is-mobile is-multiline stats">
+          <div class="column is-3-desktop is-6-mobile"><p class="stat-num">13.5×</p><p class="stat-label">fewer field queries per frame on D-NeRF (12.6k against 171k)</p></div>
+          <div class="column is-3-desktop is-6-mobile"><p class="stat-num">5.4×</p><p class="stat-label">less time in the field: 0.63&nbsp;ms against 3.39&nbsp;ms</p></div>
+          <div class="column is-3-desktop is-6-mobile"><p class="stat-num">1.38–1.45×</p><p class="stat-label">faster complete frames than Grid4D at matched budgets</p></div>
+          <div class="column is-3-desktop is-6-mobile"><p class="stat-num">1.6×</p><p class="stat-label">faster training with as many Gaussians (63 against 101 min)</p></div>
+        </div>
+        <div class="table-scroll">
+          <table class="sci">
+            <caption>Complete frames at matched numbers of Gaussians, D-NeRF mean. Top: our children capped at Grid4D's number. Bottom: Grid4D densified to ours. Queries are field queries per frame; – means no network. Bold: best per block.</caption>
+            <thead><tr><th scope="col">Method</th><th scope="col">Gaussians</th><th scope="col">Queries</th><th scope="col">Frame (ms)↓</th><th scope="col">Model (MiB)↓</th><th scope="col">PSNR↑</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Grid4D</th><td>171k</td><td>171k</td><td>5.82</td><td>90.8</td><td>41.96</td></tr>
+              <tr class="ours-row"><th scope="row">DAMN-GS</th><td>166k</td><td>12.6k</td><td>4.21</td><td>88.4</td><td class="best">42.26</td></tr>
+              <tr class="ours-row"><th scope="row">DAMN-GS + splines</th><td>166k</td><td>–</td><td class="best">3.98</td><td class="best">58.0</td><td>41.89</td></tr>
+            </tbody>
+            <tbody>
+              <tr><th scope="row">Grid4D, densified</th><td>296k</td><td>296k</td><td>8.96</td><td>120.4</td><td>41.78</td></tr>
+              <tr class="ours-row"><th scope="row">DAMN-GS</th><td>297k</td><td>12.6k</td><td>6.20</td><td>119.4</td><td class="best">42.45</td></tr>
+              <tr class="ours-row"><th scope="row">DAMN-GS + splines (M = 32)</th><td>297k</td><td>–</td><td class="best">5.89</td><td class="best">89.0</td><td>42.09</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="title is-4 section-gap">Ablations</h3>
+        <div class="content has-text-justified">
+          <p>Change in mean PSNR on D-NeRF when one component is removed or replaced. Every variant still queries the field once per parent.</p>
+        </div>
+        <div class="chart-panel">
+          <svg class="ablation" id="ablation" viewBox="0 0 760 250" role="img" aria-labelledby="abl-title"><title id="abl-title">Change in PSNR for each ablation</title></svg>
+          <p class="chart-note">ΔPSNR in dB relative to the full model. "Warp frozen" zeroes the time-varying corner terms of a trained model; "no warp, retrained" trains without the warp so the rest of the model can compensate. Orange bars involve the corner warp.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="section" id="editing">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered">
+      <div class="column is-full-width">
+        <h2 class="title is-3">Motion editing</h2>
+        <div class="content has-text-justified">
+          <p>Motion lives in the parents, so a trained scene can be edited by moving parents alone; the children follow through the same transport as in training. Most of an edit is rigid, like an arm rotating about the shoulder, but where the moved part meets the rest, the surface has to stretch and bend. A Quad represents both: its pose takes the rigid part and its corners take the rest.</p>
+        </div>
+        <div class="columns is-vcentered">
+          <div class="column is-6">
+            <div class="media-frame">
+              <video class="autoplay" muted loop playsinline preload="none" poster="./static/img/posters/edit_graph.jpg"
+                     aria-label="Illustration: the cow's head is selected and turned; graph nodes on the neck bend smoothly while the body stays pinned">
+                <source src="./static/video/edit_graph.mp4" type="video/mp4">
+              </video>
+              <span class="tag-illus">Illustration</span>
+            </div>
+            <p class="media-caption keys"><span><i class="key key-handle"></i>handle</span><span><i class="key key-free"></i>solved</span><span><i class="key key-pinned"></i>pinned</span></p>
+          </div>
+          <div class="column">
+            <div class="content">
+              <ol class="steps">
+                <li>One graph node sits at the centre of each Quad, linked to its nearest neighbours. Quads in the selected region take the edit exactly; Quads beyond a radius from the pivot stay fixed.</li>
+                <li>The other nodes are solved as-rigid-as-possible, and every corner is moved by blending the transforms of its six nearest nodes.</li>
+                <li>The Kabsch algorithm splits the new corners of each Quad into a rigid pose and a residual warp, written back into the corner offsets.</li>
+              </ol>
+            </div>
+            <div class="eq" data-tex="(R^e_p,t^e_p)=\arg\min_{R,t}\sum_{k=1}^{4}\big\lVert R\,c_{p,k}+t-\tilde c_{p,k}\big\rVert^2"></div>
+            <div class="eq" data-tex="\tilde\Delta_{p,k}=\tilde R_p^{\top}\big(\tilde c_{p,k}-\tilde\mu_p\big)-\hat c_{p,k}"></div>
+            <p class="small-note">An edit is solved in a few seconds on a CPU and needs no retraining.</p>
+          </div>
+        </div>
+
+        <h3 class="title is-4 section-gap">Same edit, three methods</h3>
+        <div class="content has-text-justified">
+          <p>SC-GS and D-MiSo get the same region, pivot and rotation, each edited with its own procedure. SC-GS blends each Gaussian between sparse control points and smears the surface near the joint; D-MiSo moves the selected triangles rigidly and opens seams.</p>
+        </div>
+        <div class="cmp-video-card" data-cmpvideo>
+          <div class="buttons are-small seg" role="tablist" aria-label="Scene"></div>
+          <div class="media-frame">
+            <video muted loop playsinline preload="none" poster="./static/img/edit/poster_cmp_jumpingjacks.jpg" aria-label="Side-by-side edit comparison: DAMN-GS, SC-GS and D-MiSo">
+              <source src="./static/video/edit_cmp_jumpingjacks.mp4" type="video/mp4">
+            </video>
+            <div class="col-labels" aria-hidden="true"><span class="ours">DAMN-GS</span><span>SC-GS</span><span>D-MiSo</span></div>
+          </div>
+        </div>
+        <div class="columns is-mobile jj-grid">
+          <div class="column"><img src="./static/img/jj_edit_arm_ours.jpg" alt="Edited right arm in DAMN-GS: the sleeve keeps its shape and stays attached." loading="lazy"><p class="media-caption ours">DAMN-GS</p></div>
+          <div class="column"><img src="./static/img/jj_edit_arm_scgs.jpg" alt="Edited right arm in SC-GS: the sleeve is smeared." loading="lazy"><p class="media-caption">SC-GS</p></div>
+          <div class="column"><img src="./static/img/jj_edit_arm_dmiso.jpg" alt="Edited right arm in D-MiSo: a seam opens at the shoulder." loading="lazy"><p class="media-caption">D-MiSo</p></div>
+        </div>
+        <p class="figure-caption-small">Jumping Jacks, right arm rotated by 30° about the shoulder. The sleeve stays intact in DAMN-GS because the Quads next to the joint absorb the bend through their corner warps.</p>
+
+        <h3 class="title is-4 section-gap">A real scene: Neu3D Sear Steak</h3>
+        <div class="content has-text-justified">
+          <p>The cook's head turned by 30° and raised by 25°, with the same selection, pivot and fixed region for every method. DAMN-GS moves the head as a whole while the torso and the blinds stay in place.</p>
+        </div>
+        <div class="steak">
+          <div class="steak-ctx">
+            <img src="./static/img/searsteak_context.jpg" width="499" height="374" loading="lazy" alt="Full view of the Sear Steak scene with a box around the cook's head.">
+            <p class="media-caption">The edited region</p>
+          </div>
+          <div class="steak-rows">
+            <div class="steak-head" aria-hidden="true"><span></span><span>Before</span><span>Turned 30°</span><span>Raised 25°</span></div>
+            <div class="steak-row ours"><p>DAMN-GS</p><img src="./static/img/searsteak_ours.jpg" width="1136" height="367" loading="lazy" alt="DAMN-GS: the head before the edit, turned and raised, sharp and intact."></div>
+            <div class="steak-row"><p>SC-GS, 512 nodes</p><img src="./static/img/searsteak_scgs.jpg" width="1136" height="374" loading="lazy" alt="SC-GS with 512 nodes: blurred before the edit; the edit breaks the head up."></div>
+            <div class="steak-row"><p>SC-GS, 2048 nodes</p><img src="./static/img/searsteak_scgs4.jpg" width="1136" height="375" loading="lazy" alt="SC-GS with 2048 nodes: sharper, but the raised head loses its top in streaks."></div>
+            <div class="steak-row"><p>D-MiSo, 20k cores</p><img src="./static/img/searsteak_dmiso.jpg" width="1136" height="374" loading="lazy" alt="D-MiSo with 20k core Gaussians: the head moves as one rigid block with a dark fringe at the hair."></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="section">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered is-vcentered">
+      <div class="column is-6">
+        <h2 class="title is-3">Explicit trajectories</h2>
+        <div class="content has-text-justified">
+          <p>After training, the field is only ever asked about the fixed centres of the parents, so for each parent its output is a curve in time. We sample it at 201 timestamps, fit cubic B-splines with one shared least-squares solve, and discard the field. The corner warps and the children are kept as trained.</p>
+          <p>With 32 control points the global trajectories take 2.5× less storage than the field, for 0.36&nbsp;dB on average. Choosing 16 to 80 control points per scene keeps every scene within 0.1&nbsp;dB of the field at about half its size.</p>
+        </div>
+        <div class="eq" data-tex="C_p=\arg\min_{C}\lVert BC-Y_p\rVert_F^2,\qquad \hat y_p(t)=C_p^{\top}\beta(t)"></div>
+      </div>
+      <div class="column">
+        <div class="chart-panel">
+          <svg id="spline" viewBox="0 0 560 300" role="img" aria-labelledby="spl-title"><title id="spl-title">Illustration of a field trajectory sampled at many timestamps and the cubic B-spline fitted to it</title></svg>
+          <p class="chart-note keys"><span><i class="key key-samples"></i>field output, sampled</span><span><i class="key key-spline"></i>fitted B-spline</span><span><i class="key key-ctrl"></i>control points</span></p>
+          <p class="chart-note">Illustration with one coordinate and 10 control points.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="columns is-centered section-gap">
+      <div class="column is-full-width">
+        <h2 class="title is-3">Limitations</h2>
+        <div class="content has-text-justified">
+          <p>Quads pay off most when appearance is richer than motion.</p>
+        </div>
+        <div class="columns is-multiline limits">
+          <div class="column is-6"><span class="lim-icon lim-balls" aria-hidden="true"></span><p><b>Uniform, squashing objects.</b> On Bouncing Balls, whose plain balls squash on contact, we trail Grid4D at the moving silhouettes.</p></div>
+          <div class="column is-6"><span class="lim-icon lim-cylinder" aria-hidden="true"></span><p><b>Curved surfaces.</b> A bilinear Quad cannot curve like a cylinder or a sphere, so neighbouring Quads approximate such curvature.</p></div>
+          <div class="column is-6"><span class="lim-icon lim-split" aria-hidden="true"></span><p><b>Parts that separate.</b> A Quad's children share one warp, so a Quad covering two parts that move apart can stretch between them but not split.</p></div>
+          <div class="column is-6"><span class="lim-icon lim-extrap" aria-hidden="true"></span><p><b>No extrapolation.</b> The fitted splines cannot predict motion beyond the recorded sequence.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="section" id="BibTeX">
+  <div class="container is-max-desktop content">
+    <h2 class="title">BibTeX</h2>
+    <!-- BIBTEX: replace with the final entry (authors, venue, pages) after the decision. -->
+    <div class="bib">
+      <button type="button" class="button is-small is-rounded copy" data-copy="#bib-text">Copy</button>
+<pre id="bib-text"><code>@misc{damngs2027,
+  title  = {{DAMN-GS}: Decoupled Appearance and Motion
+            for Non-rigid Gaussian Splatting},
+  author = {Anonymous},
+  year   = {2027},
+  note   = {Under review}
+}</code></pre>
+    </div>
+  </div>
+</section>
+
+
+<footer class="footer">
+  <div class="container">
+    <div class="columns is-centered">
+      <div class="column is-8">
+        <div class="content">
+          <p>
+            Videos marked <i>Illustration</i> explain the method. They are rendered in Blender and are not outputs of a trained model; every other figure and clip comes from the paper and its supplementary material. The cow in the illustrations is Spot by Keenan Crane (CC0).
+          </p>
+          <p>
+            This website is licensed under a <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/">Creative
+            Commons Attribution-ShareAlike 4.0 International License</a>. Its template is borrowed from the
+            <a href="https://github.com/nerfies/nerfies.github.io">Nerfies</a> project page. The page also uses
+            <a href="https://threejs.org">three.js</a> and <a href="https://katex.org">KaTeX</a>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
