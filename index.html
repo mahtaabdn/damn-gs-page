@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="./static/css/bulma-carousel.min.css">
   <link rel="stylesheet" href="./static/css/bulma-slider.min.css">
   <link rel="stylesheet" href="./static/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="./static/vendor/academicons/css/academicons.min.css">
   <link rel="stylesheet" href="./static/css/index.css">
   <link rel="icon" type="image/png" href="./static/img/glyph.png">
 
@@ -60,25 +61,38 @@
         <div class="column has-text-centered">
           <h1 class="title is-1 publication-title">DAMN-GS: Decoupled Appearance and Motion for Non-rigid Gaussian Splatting</h1>
 
-          <!-- AUTHORS: replace this block with names, links and affiliations (and add the venue), e.g.
-          <span class="author-block"><a href="https://...">First Author</a><sup>1</sup>,</span> -->
           <div class="is-size-5 publication-authors">
-            <span class="author-block">Anonymous authors</span>
+            <span class="author-block">Mahtab Dahaghin<sup>1,2,3</sup>,</span>
+            <span class="author-block">David Svitov<sup>1,2</sup>,</span>
+            <span class="author-block">Alessio Del Bue<sup>2</sup>,</span>
+            <span class="author-block">Vittorio Murino<sup>2,1</sup>,</span>
+            <span class="author-block">Bodo Rosenhahn<sup>3</sup></span>
+          </div>
+          <div class="is-size-6 publication-authors affiliations">
+            <span class="author-block"><sup>1</sup>University of Genoa, Italy</span>
+            <span class="author-block"><sup>2</sup>Istituto Italiano di Tecnologia, Genoa, Italy</span>
+            <span class="author-block"><sup>3</sup>Leibniz Universit&auml;t Hannover, Germany</span>
           </div>
 
           <div class="column has-text-centered">
             <div class="publication-links">
-              <!-- LINKS: put the real URLs in href and delete the "disabled" attribute and the "soon" tag when each one is public. -->
+              <!-- LINKS: when arXiv announces the paper, put its abs URL on the arXiv button and delete "disabled". -->
               <span class="link-block">
-                <a href="#" class="external-link button is-normal is-rounded is-dark" disabled title="Coming soon">
+                <a href="./static/pdf/DAMN-GS.pdf" class="external-link button is-normal is-rounded is-dark">
                   <span class="icon"><i class="fas fa-file-pdf"></i></span>
                   <span>Paper</span>
                 </a>
               </span>
               <span class="link-block">
-                <a href="#" class="external-link button is-normal is-rounded is-dark" disabled title="Coming soon">
+                <a href="./static/pdf/DAMN-GS_supplementary.pdf" class="external-link button is-normal is-rounded is-dark">
                   <span class="icon"><i class="fas fa-file-alt"></i></span>
                   <span>Supplementary</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="#" class="external-link button is-normal is-rounded is-dark" disabled title="Coming soon">
+                  <span class="icon"><i class="ai ai-arxiv"></i></span>
+                  <span>arXiv</span>
                 </a>
               </span>
               <span class="link-block">
@@ -94,7 +108,7 @@
                 </a>
               </span>
             </div>
-            <p class="links-note">Paper, supplementary material and code: coming soon.</p>
+            <p class="links-note">arXiv link and code: coming soon.</p>
           </div>
         </div>
       </div>
@@ -107,14 +121,14 @@
     <div class="hero-body">
       <div class="media-frame">
         <video id="teaser" class="autoplay" autoplay muted loop playsinline poster="./static/img/posters/hero.jpg"
-               aria-label="Animated illustration: a cow made of Quads turns its head while the camera orbits around it">
+               aria-label="Animated illustration: a cow made of Quads hops, squashes and turns its head; the Quads that bend light up in pink">
           <source src="./static/video/hero.mp4" type="video/mp4">
         </video>
         <span class="tag-illus">Illustration</span>
       </div>
       <h2 class="subtitle has-text-centered">
-        <span class="dnerf">DAMN-GS</span> builds a dynamic scene from <i>Quads</i>: a rectangle carries the motion,
-        the Gaussians inside it carry the detail.
+        <span class="dnerf">DAMN-GS</span> builds a dynamic scene from <i>Quads</i>: the parents carry the motion,
+        the Gaussians nested in them carry the detail. Parents that bend and stretch light up in pink.
       </h2>
     </div>
   </div>
@@ -143,7 +157,7 @@
             Dynamic Gaussian splatting captures fine appearance detail with dense Gaussians, but querying a deformation field for each Gaussian per frame makes motion computation scale with appearance density. Organizing motion around scene structure allows many detail primitives to share a compact deformation model. We introduce DAMN-GS, a dynamic scene representation built from Quads, each comprising a deformable rectangular parent and nested Gaussians. We first reconstruct coarse geometry with the parents, then initialize Gaussians in their local frames. Each parent receives one deformation-field query per frame for rigid motion, while four learned corner controls define a spatially varying local warp that the Gaussians follow analytically. The same warp mechanism makes a trained scene editable without retraining.
           </p>
           <p>
-            When a part is re-posed, the surrounding Quads follow, and each Quad absorbs residual non-rigid motion by warping its corners, allowing surfaces to stretch and bend, with fewer artifacts on average than prior editable methods. DAMN-GS outperforms state-of-the-art methods in average PSNR on D-NeRF with 13.5× fewer deformation queries than Grid4D, and at a matched number of Gaussians renders faster on every scene and is more accurate on average. For compact deployment, fitted cubic B-splines can replace the deformation field after training. The fitted global trajectories occupy 2.5× less storage than the deformation field they replace, with an average PSNR decrease of 0.36 dB on D-NeRF. Code and trained models will be released upon acceptance.
+            When a part is re-posed, the surrounding Quads follow, and each Quad absorbs residual non-rigid motion by warping its corners, allowing surfaces to stretch and bend, with fewer artifacts on average than prior editable methods. DAMN-GS outperforms state-of-the-art methods in average PSNR on D-NeRF with 13.5× fewer deformation queries than Grid4D, and at a matched number of Gaussians renders faster on every scene and is more accurate on average. For compact deployment, fitted cubic B-splines can replace the deformation field after training. The fitted global trajectories occupy 2.5× less storage than the deformation field they replace, with an average PSNR decrease of 0.36 dB on D-NeRF.
           </p>
         </div>
       </div>
@@ -176,7 +190,7 @@
         <h2 class="title is-3">Motion is simpler than appearance</h2>
         <div class="content has-text-justified">
           <p>
-            On a printed shirt the texture is detailed everywhere, but the cloth folds as one surface: neighbouring Gaussians differ in colour while moving almost identically. Methods such as 4D-GS, Deformable 3DGS and Grid4D still ask the deformation field where each Gaussian is, every frame, so the cost of motion grows with the detail of the appearance.
+            On a printed shirt the texture is detailed everywhere, but the cloth folds as one surface: neighbouring Gaussians differ in colour while moving almost identically. Methods that deform every Gaussian with a neural field still ask that field where each Gaussian is, every frame, so the cost of motion grows with the detail of the appearance.
           </p>
         </div>
       </div>
@@ -185,20 +199,22 @@
       <div class="column">
         <div class="media-frame">
           <video class="autoplay" muted loop playsinline preload="none" poster="./static/img/posters/queries_gauss.jpg"
-                 aria-label="Illustration: a glowing line runs from the deformation field to every single Gaussian">
+                 aria-label="Illustration: a glowing line runs from the deformation field, the purple cube, to every single Gaussian">
             <source src="./static/video/queries_gauss.mp4" type="video/mp4">
           </video>
           <span class="tag-illus">Illustration</span>
+          <span class="field-label" style="left: 74%; top: 15%">deformation field</span>
         </div>
-        <p class="media-caption"><b>One query per Gaussian.</b> Grid4D makes 171k field queries per frame on D-NeRF, on average.</p>
+        <p class="media-caption"><b>One query per Gaussian.</b> A per-Gaussian field such as <a href="https://arxiv.org/abs/2410.20815">Grid4D</a> makes 171k queries per frame on D-NeRF, on average.</p>
       </div>
       <div class="column">
         <div class="media-frame">
           <video class="autoplay" muted loop playsinline preload="none" poster="./static/img/posters/queries_quads.jpg"
-                 aria-label="Illustration: one glowing line runs from the deformation field to each Quad">
+                 aria-label="Illustration: one thin line runs from the deformation field, the purple cube, to each Quad">
             <source src="./static/video/queries_quads.mp4" type="video/mp4">
           </video>
           <span class="tag-illus">Illustration</span>
+          <span class="field-label" style="left: 74%; top: 15%">deformation field</span>
         </div>
         <p class="media-caption"><b>One query per Quad.</b> DAMN-GS makes 12.6k, and its field time drops from 3.39&nbsp;ms to 0.63&nbsp;ms.</p>
       </div>
@@ -266,7 +282,7 @@
               </div>
               <div class="sb-step" hidden data-video="./static/video/step_rigid.mp4" data-poster="./static/img/posters/step_rigid.jpg">
                 <h3 class="title is-5">One field query moves the whole Quad</h3>
-                <p>The hash-grid deformation field of Grid4D is evaluated once per parent, at its canonical centre, and returns a rigid update:</p>
+                <p>The hash-grid deformation field of <a href="https://arxiv.org/abs/2410.20815">Grid4D</a> is evaluated once per parent, at its canonical centre, and returns a rigid update:</p>
                 <div class="eq" data-tex="\mu'_p(t)=R_{\delta p}(t)\,\mu_p+t_{\delta p}(t)"></div>
                 <div class="eq" data-tex="q'_p(t)=\operatorname{normalize}\big(q_p\otimes\delta q_p(t)\big)"></div>
                 <p>Grid4D makes this query for every Gaussian. We make it once per Quad, whatever the number of children it carries.</p>
@@ -569,20 +585,7 @@
       </div>
     </div>
 
-    <div class="columns is-centered section-gap">
-      <div class="column is-full-width">
-        <h2 class="title is-3">Limitations</h2>
-        <div class="content has-text-justified">
-          <p>Quads pay off most when appearance is richer than motion.</p>
-        </div>
-        <div class="columns is-multiline limits">
-          <div class="column is-6"><span class="lim-icon lim-balls" aria-hidden="true"></span><p><b>Uniform, squashing objects.</b> On Bouncing Balls, whose plain balls squash on contact, we trail Grid4D at the moving silhouettes.</p></div>
-          <div class="column is-6"><span class="lim-icon lim-cylinder" aria-hidden="true"></span><p><b>Curved surfaces.</b> A bilinear Quad cannot curve like a cylinder or a sphere, so neighbouring Quads approximate such curvature.</p></div>
-          <div class="column is-6"><span class="lim-icon lim-split" aria-hidden="true"></span><p><b>Parts that separate.</b> A Quad's children share one warp, so a Quad covering two parts that move apart can stretch between them but not split.</p></div>
-          <div class="column is-6"><span class="lim-icon lim-extrap" aria-hidden="true"></span><p><b>No extrapolation.</b> The fitted splines cannot predict motion beyond the recorded sequence.</p></div>
-        </div>
-      </div>
-    </div>
+</div>
   </div>
 </section>
 
@@ -590,14 +593,16 @@
 <section class="section" id="BibTeX">
   <div class="container is-max-desktop content">
     <h2 class="title">BibTeX</h2>
-    <!-- BIBTEX: replace with the final entry (authors, venue, pages) after the decision. -->
+    <!-- BIBTEX: add the arXiv number when the paper is announced (journal = {arXiv preprint arXiv:XXXX.XXXXX}). -->
     <div class="bib">
       <button type="button" class="button is-small is-rounded copy" data-copy="#bib-text">Copy</button>
-<pre id="bib-text"><code>@misc{damngs2027,
-  title  = {{DAMN-GS}: Decoupled Appearance and Motion
-            for Non-rigid Gaussian Splatting},
-  author = {Anonymous},
-  year   = {2027}
+<pre id="bib-text"><code>@article{dahaghin2026damngs,
+  title   = {{DAMN-GS}: Decoupled Appearance and Motion
+             for Non-rigid Gaussian Splatting},
+  author  = {Dahaghin, Mahtab and Svitov, David and Del Bue, Alessio
+             and Murino, Vittorio and Rosenhahn, Bodo},
+  journal = {arXiv preprint},
+  year    = {2026}
 }</code></pre>
     </div>
   </div>
@@ -616,7 +621,8 @@
             This website is licensed under a <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/">Creative
             Commons Attribution-ShareAlike 4.0 International License</a>. Its template is borrowed from the
             <a href="https://github.com/nerfies/nerfies.github.io">Nerfies</a> project page. The page also uses
-            <a href="https://threejs.org">three.js</a> and <a href="https://katex.org">KaTeX</a>.
+            <a href="https://threejs.org">three.js</a>, <a href="https://katex.org">KaTeX</a> and
+            <a href="https://github.com/jpswalsh/academicons">Academicons</a>.
           </p>
         </div>
       </div>

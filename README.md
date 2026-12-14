@@ -11,19 +11,14 @@ Static project page for *DAMN-GS: Decoupled Appearance and Motion for Non-rigid 
 
 To preview locally, run `python3 -m http.server` in this folder and open <http://localhost:8000>. Opening `index.html` directly from disk does not work, because the 3D playground loads ES modules.
 
-## Before making it public
+## When arXiv announces the paper
 
-The paper is under double-blind review. Check the venue's policy on publicizing submissions before you publish or share this page. The page is written to be anonymous: the authors read "Anonymous authors", no file name contains the submission ID, and the review-copy PDFs are not included.
-
-## After the review: what to fill in
-
-Everything to change is marked with an HTML comment in `index.html`; search for these words:
+Two places in `index.html` are marked with an HTML comment; search for these words:
 
 | Marker | What to change |
 | --- | --- |
-| `AUTHORS:` | Replace "Anonymous authors" with names, links, affiliations and the venue. |
-| `LINKS:` | Put the arXiv/PDF, supplementary and code URLs in the `href`s, and delete the `disabled` attribute of each button. Then delete the line `Paper, supplementary material and code will be linked here...`. |
-| `BIBTEX:` | Replace the placeholder entry. |
+| `LINKS:` | Put the arXiv abstract URL in the `href` of the arXiv button and delete its `disabled` attribute. Change the note under the buttons to mention only the code. |
+| `BIBTEX:` | Set `journal = {arXiv preprint arXiv:XXXX.XXXXX}` with the arXiv number. |
 
 You can also add a navbar "More research" dropdown with your other projects, as in the Nerfies page.
 
@@ -38,7 +33,8 @@ static/js/quad-playground.js   interactive Quad (three.js), same equations as th
 static/video/                  all clips (H.264 MP4)
 static/gif/                    GIF versions of the 3D animations, for slides and social posts
 static/img/                    paper figures, zoom crops, posters, icons
-static/vendor/                 three.js r160 and KaTeX 0.16.11 (local copies, no CDN needed)
+static/pdf/                    the paper and the supplementary material
+static/vendor/                 three.js r160, KaTeX 0.16.11 and Academicons 1.9.5 (local copies, no CDN needed)
 ```
 
 The numbers in the charts and tables come from the paper; the D-NeRF values live in `DNERF` at the top of `static/js/index.js`.
@@ -47,5 +43,5 @@ The numbers in the charts and tables come from the paper; the D-NeRF values live
 
 - Template: [Nerfies](https://github.com/nerfies/nerfies.github.io), licensed CC BY-SA 4.0. Keep the link back to it in the footer.
 - Spot model (the cow in the illustrations): Keenan Crane, CC0.
-- [three.js](https://threejs.org) and [KaTeX](https://katex.org): MIT. [Bulma](https://bulma.io): MIT. [Font Awesome](https://fontawesome.com) Free: icons CC BY 4.0, code MIT.
+- [three.js](https://threejs.org) and [KaTeX](https://katex.org): MIT. [Academicons](https://github.com/jpswalsh/academicons): font SIL OFL 1.1, CSS MIT. [Bulma](https://bulma.io): MIT. [Font Awesome](https://fontawesome.com) Free: icons CC BY 4.0, code MIT.
 - The 3D illustrations were rendered with Blender (Cycles). They explain the method and are not outputs of a trained model; the page labels them as illustrations.

@@ -245,22 +245,29 @@
         return mi === 2 ? Math.min.apply(null, col) : Math.max.apply(null, col);
       });
     });
-    var html = '<table class="sci"><caption>D-NeRF, 800×800, black background. Bold: best per column.</caption><thead><tr><th scope="col" rowspan="2">Method</th>';
-    SCENES.forEach(function (s) { html += '<th scope="colgroup" colspan="3">' + s + '</th>'; });
-    html += '</tr><tr>';
-    SCENES.forEach(function () { html += '<th scope="col">PSNR↑</th><th scope="col">SSIM↑</th><th scope="col">LPIPS↓</th>'; });
-    html += '</tr></thead><tbody>';
-    DNERF.forEach(function (m) {
-      html += '<tr' + (m.ours ? ' class="ours-row"' : '') + '><th scope="row">' + m.name + '</th>';
-      m.vals.forEach(function (v, si) {
-        [0, 1, 2].forEach(function (mi) {
-          var txt = mi === 0 ? v[mi].toFixed(2) : v[mi].toFixed(3);
-          html += '<td' + (v[mi] === best[si][mi] ? ' class="best"' : '') + '>' + txt + '</td>';
+    // two stacked halves (four scenes each), as in Table 1 of the paper, so the table fits the page
+    var html = '';
+    [[0, 1, 2, 3], [4, 5, 6, 7]].forEach(function (part, pi) {
+      html += '<table class="sci sci-half">' + (pi === 0 ? '<caption>D-NeRF, 800×800, black background. Bold: best per column.</caption>' : '') +
+        '<thead><tr><th scope="col" rowspan="2">Method</th>';
+      part.forEach(function (si) { html += '<th scope="colgroup" colspan="3">' + SCENES[si] + '</th>'; });
+      html += '</tr><tr>';
+      part.forEach(function () { html += '<th scope="col">PSNR↑</th><th scope="col">SSIM↑</th><th scope="col">LPIPS↓</th>'; });
+      html += '</tr></thead><tbody>';
+      DNERF.forEach(function (m) {
+        html += '<tr' + (m.ours ? ' class="ours-row"' : '') + '><th scope="row">' + m.name + '</th>';
+        part.forEach(function (si) {
+          var v = m.vals[si];
+          [0, 1, 2].forEach(function (mi) {
+            var txt = mi === 0 ? v[mi].toFixed(2) : v[mi].toFixed(3);
+            html += '<td' + (v[mi] === best[si][mi] ? ' class="best"' : '') + '>' + txt + '</td>';
+          });
         });
+        html += '</tr>';
       });
-      html += '</tr>';
+      html += '</tbody></table>';
     });
-    holder.innerHTML = html + '</tbody></table>';
+    holder.innerHTML = html;
   }
 
   /* ------------------------------------------------------------ zoom comparison slider */

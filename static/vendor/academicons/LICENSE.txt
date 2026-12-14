@@ -1,0 +1,3 @@
+Academicons 1.9.5 by James Walsh (https://github.com/jpswalsh/academicons).
+Font: SIL Open Font License 1.1. CSS: MIT License.
+The SVG font file is not included; the CSS references only the EOT, TTF and WOFF files.
