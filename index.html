@@ -421,40 +421,40 @@
           <div class="columns" id="sb-panel" role="tabpanel" aria-labelledby="sb-tab-1">
             <div class="column is-7">
               <div class="media-frame sb-film">
-                <video muted playsinline preload="none" poster="./static/img/posters/step_billboard.jpg?v=3" aria-label="Illustration of the selected method step">
-                  <source src="./static/video/step_billboard.mp4?v=3" type="video/mp4">
+                <video muted playsinline preload="none" poster="./static/img/posters/step_billboard.jpg?v=4" aria-label="Illustration of the selected method step">
+                  <source src="./static/video/step_billboard.mp4?v=4" type="video/mp4">
                 </video>
                 <span class="tag-illus">Illustration</span>
                 <div class="sb-progress" aria-hidden="true"><span></span></div>
               </div>
             </div>
             <div class="column sb-copy">
-              <div class="sb-step" data-video="./static/video/step_billboard.mp4?v=3" data-poster="./static/img/posters/step_billboard.jpg?v=3">
+              <div class="sb-step" data-video="./static/video/step_billboard.mp4?v=4" data-poster="./static/img/posters/step_billboard.jpg?v=4">
                 <h3 class="title is-5">Fit coarse geometry with textured rectangles</h3>
                 <p>Training starts with the parents alone. Each is a rectangle with an RGB texture and an opacity texture, sampled where the ray meets it, and composited front to back like any splat:</p>
                 <div class="eq" data-tex="C=\sum_i c_i\,\alpha_i\prod_{l<i}(1-\alpha_l)"></div>
               </div>
-              <div class="sb-step" hidden data-video="./static/video/step_children.mp4?v=3" data-poster="./static/img/posters/step_children.jpg?v=3">
+              <div class="sb-step" hidden data-video="./static/video/step_children.mp4?v=4" data-poster="./static/img/posters/step_children.jpg?v=4">
                 <h3 class="title is-5">Seed 3D Gaussians inside each rectangle</h3>
                 <p>Children are initialized on a 3×3 grid in their parent's frame, flat on the rectangle, and coloured from its texture:</p>
                 <div class="eq" data-tex="(u_j,\,v_j)=\tilde s_p\odot r_j,\quad r_j\in\{-g,0,g\}^2,\quad w_j=0"></div>
                 <p>From here on only the children are rendered; the parents only guide the motion.</p>
               </div>
-              <div class="sb-step" hidden data-video="./static/video/step_refine.mp4?v=3" data-poster="./static/img/posters/step_refine.jpg?v=3">
+              <div class="sb-step" hidden data-video="./static/video/step_refine.mp4?v=4" data-poster="./static/img/posters/step_refine.jpg?v=4">
                 <h3 class="title is-5">Refine each Gaussian in its parent's frame</h3>
                 <p>Then everything is optimized jointly by the rendering loss. Each child has its own local position, rotation, scale, opacity and colour, all in its parent's coordinates, so it can slide and turn on the rectangle, change shape, and sit a little off it along the normal:</p>
                 <div class="eq" data-tex="\xi_j=(u_j,\,v_j,\,w_j)^\top,\quad \hat q_j,\ s_j,\ o_j,\ \text{SH}_j"></div>
-                <p>Where more detail is needed, children are also densified as in 3DGS, by cloning or splitting, and pruned where they do not help. A new child stays with the parent of its source, so the motion cost does not change.</p>
+                <p>Where more detail is needed, children are also densified as in 3DGS, by cloning or splitting, and pruned where they do not help. A new child stays with the parent of its source, so the motion cost does not change, and from then on it is optimized on its own, position and colour included.</p>
                 <p>None of these parameters depends on time: a child's motion comes only from its parent.</p>
               </div>
-              <div class="sb-step" hidden data-video="./static/video/step_rigid.mp4?v=3" data-poster="./static/img/posters/step_rigid.jpg?v=3">
+              <div class="sb-step" hidden data-video="./static/video/step_rigid.mp4?v=4" data-poster="./static/img/posters/step_rigid.jpg?v=4">
                 <h3 class="title is-5">One field query moves the whole Quad</h3>
                 <p>The hash-grid deformation field of <a href="https://arxiv.org/abs/2410.20815">Grid4D</a> is evaluated once per parent, at its canonical centre, and returns a rigid update:</p>
                 <div class="eq" data-tex="\mu'_p(t)=R_{\delta p}(t)\,\mu_p+t_{\delta p}(t)"></div>
                 <div class="eq" data-tex="q'_p(t)=\operatorname{normalize}\big(q_p\otimes\delta q_p(t)\big)"></div>
                 <p>Grid4D makes this query for every Gaussian. We make it once per Quad, whatever the number of children it carries.</p>
               </div>
-              <div class="sb-step" hidden data-video="./static/video/step_warp.mp4?v=3" data-poster="./static/img/posters/step_warp.jpg?v=3">
+              <div class="sb-step" hidden data-video="./static/video/step_warp.mp4?v=4" data-poster="./static/img/posters/step_warp.jpg?v=4">
                 <h3 class="title is-5">Four corners bend it, and the children follow</h3>
                 <p>Each corner moves by a cubic in time: 48 learned numbers per Quad and no field query. Interpolated bilinearly over the rectangle, the corner offsets give</p>
                 <div class="eq" data-tex="\delta_p(u,v,t)=b_0+b_1\bar u+b_2\bar v+b_3\,\bar u\bar v"></div>
@@ -667,9 +667,9 @@
         <div class="columns is-vcentered">
           <div class="column is-6">
             <div class="media-frame">
-              <video class="autoplay" muted loop playsinline preload="none" poster="./static/img/posters/edit_graph.jpg?v=2"
+              <video class="autoplay" muted loop playsinline preload="none" poster="./static/img/posters/edit_graph.jpg?v=3"
                      aria-label="Illustration: the cow's head is selected and turned; graph nodes on the neck bend smoothly while the body stays pinned">
-                <source src="./static/video/edit_graph.mp4?v=2" type="video/mp4">
+                <source src="./static/video/edit_graph.mp4?v=3" type="video/mp4">
               </video>
               <span class="tag-illus">Illustration</span>
             </div>
