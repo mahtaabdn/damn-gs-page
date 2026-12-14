@@ -58,6 +58,20 @@ body {
 }
 .media-frame video, .media-frame img { display: block; width: 100%; }
 .teaser .media-frame video { aspect-ratio: 16 / 9; object-fit: cover; }
+.teaser .hero-sbs video { aspect-ratio: 1002 / 500; object-fit: contain; background: #fff; }
+.sbs-label {
+  position: absolute; bottom: 10px; transform: translateX(-50%);
+  font-family: 'Google Sans', sans-serif; font-size: .8rem; line-height: 1; white-space: nowrap;
+  padding: .4rem .7rem; border-radius: 999px;
+  background: rgba(255, 255, 255, .9); color: #444; border: 1px solid #ccc;
+}
+.sbs-left { left: 25%; }
+.sbs-right { left: 75%; }
+.key-err { background: #D90F14; }
+.key-bend { background: #F08DB8; }
+.nowrap { white-space: nowrap; }
+.teaser .subtitle .key { vertical-align: -1px; }
+@media (max-width: 480px) { .sbs-label { font-size: .68rem; padding: .3rem .5rem; bottom: 6px; } }
 .columns .media-frame video { aspect-ratio: 16 / 10; object-fit: cover; }
 .tag-illus {
   position: absolute; top: 10px; left: 10px;
