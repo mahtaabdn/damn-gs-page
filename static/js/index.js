@@ -280,8 +280,8 @@
     var sel = $('[data-other]', root), otherLabel = $('[data-other-label]', root);
     var scene = scenes[0][0];
     function update() {
-      left.src = './static/img/zoom/' + scene + '_ours.jpg';
-      right.src = './static/img/zoom/' + scene + '_' + sel.value + '.jpg';
+      left.src = './static/img/zoom/' + scene + '_ours.jpg?v=2';
+      right.src = './static/img/zoom/' + scene + '_' + sel.value + '.jpg?v=2';
       var name = sel.options[sel.selectedIndex].text;
       otherLabel.textContent = name;
       var sceneName = scenes.filter(function (s) { return s[0] === scene; })[0][1];
@@ -289,6 +289,9 @@
       right.alt = name + ', ' + sceneName + ', enlarged region';
     }
     segmented($('.seg', root), scenes.map(function (s) { return s[1]; }), function (i) { scene = scenes[i][0]; update(); }, 0);
+    function fit() { if (right.naturalWidth) box.style.setProperty('--ar', right.naturalWidth / right.naturalHeight); }
+    right.addEventListener('load', fit);
+    fit();
     sel.addEventListener('change', update);
     range.addEventListener('input', function () { box.style.setProperty('--pos', range.value + '%'); });
   }
