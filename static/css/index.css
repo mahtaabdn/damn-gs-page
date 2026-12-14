@@ -231,7 +231,8 @@ table.sci-half + table.sci-half { margin-top: 1.1rem; }
 
 /* ---------- editing ---------- */
 .steps li { margin-bottom: .5rem; }
-.cmp-video-card video { aspect-ratio: 1280 / 610; width: 100%; display: block; object-fit: contain; background: #fff; }
+/* the three-method clip is wider than 16:10: show all of it (beats the generic .columns .media-frame video rule) */
+.columns .cmp-video-card .media-frame video { aspect-ratio: 1280 / 610; width: 100%; display: block; object-fit: contain; background: #fff; }
 .col-labels { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; font-size: .95rem; padding: .4rem 0 .55rem; border-top: 1px solid #ddd; background: #fff; }
 .jj-grid { margin-top: .75rem !important; }
 .jj-grid img { display: block; width: 100%; aspect-ratio: 453 / 300; object-fit: cover; border-radius: 8px; border: 1px solid #bbb; }
