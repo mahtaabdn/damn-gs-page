@@ -21,7 +21,7 @@ Everything to change is marked with an HTML comment in `index.html`; search for 
 
 | Marker | What to change |
 | --- | --- |
-| `AUTHORS:` | Replace "Anonymous authors" and "CVPR 2027 submission" with names, links, affiliations and the venue. |
+| `AUTHORS:` | Replace "Anonymous authors" with names, links, affiliations and the venue. |
 | `LINKS:` | Put the arXiv/PDF, supplementary and code URLs in the `href`s, and delete the `disabled` attribute of each button. Then delete the line `Paper, supplementary material and code will be linked here...`. |
 | `BIBTEX:` | Replace the placeholder entry. |
 
