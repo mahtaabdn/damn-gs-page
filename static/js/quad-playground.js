@@ -66,7 +66,7 @@ function start() {
   const faceGeo = new THREE.PlaneGeometry(2 * S1, 2 * S2, 24, 18);
   const rest = faceGeo.attributes.position.array.slice();
   const face = new THREE.Mesh(faceGeo, new THREE.MeshStandardMaterial({
-    color: 0xF08A3C, transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthWrite: false, roughness: 0.6
+    color: 0xFDEBDD, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false, roughness: 0.6
   }));
   scene.add(face);
 
