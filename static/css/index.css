@@ -65,15 +65,20 @@ body {
   padding: .35rem .6rem; border-radius: 999px;
   background: rgba(255, 255, 255, .85); color: #555; border: 1px solid #bbb;
 }
-/* label pointing at the deformation-field cube in the query illustrations */
-.field-label {
-  position: absolute; transform: translate(-50%, -100%); white-space: nowrap; pointer-events: none;
-  font-family: 'Google Sans', sans-serif; font-size: .8rem; line-height: 1; color: #5E1F6B;
-  padding: .3rem .6rem; border-radius: 999px; background: rgba(255, 255, 255, .92); border: 1px solid #C9A3D3;
+/* storybook label for the deformation-field cube in the query illustrations (Fredoka, SIL OFL, see static/fonts) */
+@font-face {
+  font-family: 'Fredoka'; font-style: normal; font-weight: 300 700; font-display: swap;
+  src: url(../fonts/fredoka-latin-wght-normal.woff2) format('woff2');
 }
-.field-label::after {
-  content: ""; position: absolute; left: 50%; top: 100%; width: 1px; height: .7rem; background: #9B5AAA;
+.field-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.fl-text {
+  font-family: 'Fredoka', 'Google Sans', sans-serif; font-weight: 600; font-size: 33px; text-anchor: middle;
+  stroke: #fff; stroke-width: 7px; stroke-linejoin: round; paint-order: stroke fill; letter-spacing: .3px;
 }
+.fl-arrow, .fl-arrow-bg { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.fl-arrow { stroke: #7B2F86; stroke-width: 3px; }
+.fl-arrow-bg { stroke: #fff; stroke-width: 7px; }
+.fl-spark path { fill: #F5B640; stroke: #fff; stroke-width: 1.5px; paint-order: stroke fill; }
 .media-caption { font-size: .95rem; color: #4a4a4a; margin-top: .6rem; }
 .media-caption.ours { color: var(--ours-text); font-weight: 700; }
 .paper-figure { display: block; width: 100%; border-radius: 10px; }

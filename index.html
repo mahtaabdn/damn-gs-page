@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="./static/css/bulma-slider.min.css">
   <link rel="stylesheet" href="./static/vendor/katex/katex.min.css">
   <link rel="stylesheet" href="./static/vendor/academicons/css/academicons.min.css">
-  <link rel="stylesheet" href="./static/css/index.css?v=2">
+  <link rel="stylesheet" href="./static/css/index.css?v=3">
   <link rel="icon" type="image/png" href="./static/img/glyph.png">
 
   <script defer src="./static/js/fontawesome.all.min.js"></script>
@@ -203,7 +203,23 @@
             <source src="./static/video/queries_gauss.mp4?v=2" type="video/mp4">
           </video>
           <span class="tag-illus">Illustration</span>
-          <span class="field-label" style="left: 74%; top: 19%">deformation field</span>
+          <svg class="field-svg" viewBox="0 0 640 400" aria-hidden="true">
+            <defs>
+              <linearGradient id="fl-grad-1" x1="0" y1="0" x2="1" y2="0.4"><stop offset="0" stop-color="#6A1F7A"/><stop offset=".55" stop-color="#A23CC0"/><stop offset="1" stop-color="#D45BC9"/></linearGradient>
+              <filter id="fl-glow-1" x="-20%" y="-40%" width="140%" height="180%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.5" flood-color="#B44CD0" flood-opacity=".45"/></filter>
+            </defs>
+            <g filter="url(#fl-glow-1)">
+              <text class="fl-text" x="352" y="54" transform="rotate(-7 352 54)" fill="url(#fl-grad-1)">deformation field</text>
+              <path class="fl-arrow-bg" d="M452 62 C 486 60, 500 76, 486 96"/>
+              <path class="fl-arrow" d="M452 62 C 486 60, 500 76, 486 96"/>
+              <path class="fl-arrow" d="M476 90 L 486 97 L 492 86"/>
+            </g>
+            <g class="fl-spark">
+              <path d="M202 46 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z"/>
+              <path d="M470 6 l2 5.5 5.5 2 -5.5 2 -2 5.5 -2 -5.5 -5.5 -2 5.5 -2z"/>
+              <path d="M226 78 l1.6 4 4 1.6 -4 1.6 -1.6 4 -1.6 -4 -4 -1.6 4 -1.6z"/>
+            </g>
+          </svg>
         </div>
         <p class="media-caption"><b>One query per Gaussian.</b> A per-Gaussian field such as <a href="https://arxiv.org/abs/2410.20815">Grid4D</a> makes 171k queries per frame on D-NeRF, on average.</p>
       </div>
@@ -214,7 +230,23 @@
             <source src="./static/video/queries_quads.mp4?v=2" type="video/mp4">
           </video>
           <span class="tag-illus">Illustration</span>
-          <span class="field-label" style="left: 74%; top: 19%">deformation field</span>
+          <svg class="field-svg" viewBox="0 0 640 400" aria-hidden="true">
+            <defs>
+              <linearGradient id="fl-grad-2" x1="0" y1="0" x2="1" y2="0.4"><stop offset="0" stop-color="#6A1F7A"/><stop offset=".55" stop-color="#A23CC0"/><stop offset="1" stop-color="#D45BC9"/></linearGradient>
+              <filter id="fl-glow-2" x="-20%" y="-40%" width="140%" height="180%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.5" flood-color="#B44CD0" flood-opacity=".45"/></filter>
+            </defs>
+            <g filter="url(#fl-glow-2)">
+              <text class="fl-text" x="352" y="54" transform="rotate(-7 352 54)" fill="url(#fl-grad-2)">deformation field</text>
+              <path class="fl-arrow-bg" d="M452 62 C 486 60, 500 76, 486 96"/>
+              <path class="fl-arrow" d="M452 62 C 486 60, 500 76, 486 96"/>
+              <path class="fl-arrow" d="M476 90 L 486 97 L 492 86"/>
+            </g>
+            <g class="fl-spark">
+              <path d="M202 46 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z"/>
+              <path d="M470 6 l2 5.5 5.5 2 -5.5 2 -2 5.5 -2 -5.5 -5.5 -2 5.5 -2z"/>
+              <path d="M226 78 l1.6 4 4 1.6 -4 1.6 -1.6 4 -1.6 -4 -4 -1.6 4 -1.6z"/>
+            </g>
+          </svg>
         </div>
         <p class="media-caption"><b>One query per Quad.</b> DAMN-GS makes 12.6k, and its field time drops from 3.39&nbsp;ms to 0.63&nbsp;ms.</p>
       </div>
