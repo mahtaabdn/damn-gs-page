@@ -274,7 +274,7 @@
   function compare() {
     var root = $('[data-compare]');
     if (!root) return;
-    var scenes = [['jumpingjacks', 'Jumping Jacks'], ['hook', 'Hook'], ['hellwarrior', 'Hell Warrior'], ['trex', 'T-Rex']];
+    var scenes = [['jumpingjacks', 'Jumping Jacks'], ['hook', 'Hook'], ['hellwarrior', 'Hell Warrior']];
     var box = $('.compare', root), range = $('.cmp-range', root);
     var left = $('.cmp-left', root), right = $('.cmp-right', root);
     var sel = $('[data-other]', root), otherLabel = $('[data-other-label]', root);
