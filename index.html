@@ -17,7 +17,7 @@
   <meta property="og:image" content="https://mahtaabdn.github.io/damn-gs-page/static/img/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Two cartoon cows made of Quads: parents that only move rigidly lose the surface, DAMN-GS parents bend with it">
+  <meta property="og:image:alt" content="A cartoon cow made of curved Quads with nested 3D Gaussians, turning its head">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="DAMN-GS: Decoupled Appearance and Motion for Non-rigid Gaussian Splatting">
   <meta name="twitter:description" content="Dynamic 3D Gaussian splatting with Quads: one deformation query per Quad, motion editing without retraining.">
@@ -246,20 +246,17 @@
 <section class="hero teaser">
   <div class="container is-max-desktop">
     <div class="hero-body">
-      <div class="media-frame hero-sbs">
-        <video id="teaser" class="autoplay" autoplay muted loop playsinline poster="./static/img/posters/hero.jpg?v=4"
-               aria-label="Animated illustration, two cows made of Quads doing the same hop, head turn and neck stretch. Left, parents that only move rigidly: Gaussians leave the surface where the body stretches and are marked in red. Right, DAMN-GS: parents bend with the body, marked in pink, and the Gaussians stay on the surface.">
-          <source src="./static/video/hero.mp4?v=4" type="video/mp4">
+      <div class="media-frame">
+        <video id="teaser" class="autoplay" autoplay muted loop playsinline poster="./static/img/posters/hero.jpg?v=5"
+               aria-label="Animated illustration: a cow made of Quads whose outlines follow its body, flat where the body is flat and curved where it is round. The body stays still while the head turns and nods; the parents that warp with the neck are outlined in pink.">
+          <source src="./static/video/hero.mp4?v=5" type="video/mp4">
         </video>
         <span class="tag-illus">Illustration</span>
-        <span class="sbs-label sbs-left">Rigid parents</span>
-        <span class="sbs-label sbs-right"><b>DAMN-GS</b>: parents bend</span>
       </div>
       <h2 class="subtitle has-text-centered">
         <span class="dnerf">DAMN-GS</span> is a dynamic 3D Gaussian splatting method built from <i>Quads</i>: the parents carry the motion,
-        the Gaussians nested in them carry the detail. Parents that can only move rigidly lose the surface where the body
-        stretches and bends <span class="nowrap">(<i class="key key-err"></i> Gaussians off the surface)</span>; ours bend with it
-        <span class="nowrap">(<i class="key key-bend"></i> bending parents)</span>.
+        the Gaussians nested in them carry the detail. Parents follow the surface, flat where it is flat and curved where it is
+        round, and when the head turns, the parents that warp with the neck light up <span class="nowrap">in pink <i class="key key-bend"></i></span>.
       </h2>
     </div>
   </div>
