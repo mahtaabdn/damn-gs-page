@@ -81,8 +81,8 @@
       var item = document.createElement('div');
       item.className = 'item';
       item.innerHTML =
-        '<video muted loop playsinline autoplay preload="metadata" poster="./static/img/edit/poster_ours_' + e[0] + '.jpg" aria-label="DAMN-GS edit of ' + e[1] + '">' +
-        '<source src="./static/video/edit_ours_' + e[0] + '.mp4" type="video/mp4"></video>' +
+        '<video muted loop playsinline autoplay preload="metadata" poster="./static/img/edit/poster_ours_' + e[0] + '.jpg?v=2" aria-label="DAMN-GS edit of ' + e[1] + '">' +
+        '<source src="./static/video/edit_ours_' + e[0] + '.mp4?v=2" type="video/mp4"></video>' +
         '<img class="inset" src="./static/img/edit/sel_' + e[0] + '.jpg" alt="Selected region for the ' + e[1] + ' edit">' +
         '<span class="item-label">' + e[1] + '</span>';
       root.appendChild(item);
@@ -302,10 +302,10 @@
     var list = [EDITS[2], EDITS[0], EDITS[1], EDITS[3], EDITS[4], EDITS[5]];
     segmented($('.seg', root), list.map(function (e) { return e[1]; }), function (i, user) {
       var e = list[i];
-      var src = './static/video/edit_cmp_' + e[0] + '.mp4';
+      var src = './static/video/edit_cmp_' + e[0] + '.mp4?v=2';
       if (v.getAttribute('data-src') === src) return;
       v.setAttribute('data-src', src);
-      v.poster = './static/img/edit/poster_cmp_' + e[0] + '.jpg';
+      v.poster = './static/img/edit/poster_cmp_' + e[0] + '.jpg?v=2';
       v.src = src;
       if (user && !reduceMotion) safePlay(v);
     }, 0);
