@@ -11,14 +11,13 @@ Static project page for *DAMN-GS: Decoupled Appearance and Motion for Non-rigid 
 
 To preview locally, run `python3 -m http.server` in this folder and open <http://localhost:8000>. Opening `index.html` directly from disk does not work, because the 3D playground loads ES modules.
 
-## When arXiv announces the paper
+## Links
 
-Two places in `index.html` are marked with an HTML comment; search for these words:
+The paper is on arXiv as [2612.22321](https://arxiv.org/abs/2612.22321); the arXiv button, the BibTeX and the
+Google Scholar tags in `index.html` already point to it.
 
-| Marker | What to change |
-| --- | --- |
-| `LINKS:` | Put the arXiv abstract URL in the `href` of the arXiv button and delete its `disabled` attribute. Change the note under the buttons to mention only the code. |
-| `BIBTEX:` | Set `journal = {arXiv preprint arXiv:XXXX.XXXXX}` with the arXiv number. |
+When the code is public, search `index.html` for the comment `LINKS:`, put the repository URL in the `href` of the Code
+button, delete its `disabled` attribute, and remove the "Code: coming soon." note under the buttons.
 
 You can also add a navbar "More research" dropdown with your other projects, as in the Nerfies page.
 
